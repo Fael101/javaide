@@ -143,4 +143,15 @@
     <string name="editor_theme">Editor theme (Pro)</string>
     <string name="selected_editor_theme">Selected %s. Restart app to apply theme.</string>
     <string name="logcat">Logcat</string>
+
+    <string name="ai_assistant">AI Assistant</string>
+    <string name="ai_question_hint">Ask about your code...</string>
+    <string name="ai_send">Ask AI</string>
+    <string name="ai_answer_hint">Answer will appear here</string>
+    <string name="ai_base_url_title">AI base URL</string>
+    <string name="ai_base_url_desc">Chat Completions endpoint, e.g. https://api.example.com/v1/chat/completions</string>
+    <string name="ai_api_key_title">AI API key</string>
+    <string name="ai_api_key_desc">Bearer token sent to your AI endpoint</string>
+    <string name="ai_model_title">AI model</string>
+    <string name="ai_model_desc">Model name sent in the request (optional)</string>
 </resources>

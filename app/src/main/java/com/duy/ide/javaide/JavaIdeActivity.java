@@ -22,11 +22,14 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
+import android.support.design.widget.FloatingActionButton;
 import android.support.v7.app.AlertDialog;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
@@ -50,6 +53,7 @@ import com.duy.ide.diagnostic.DiagnosticPresenter;
 import com.duy.ide.diagnostic.model.Message;
 import com.duy.ide.diagnostic.parser.PatternAwareOutputParser;
 import com.duy.ide.editor.IEditorDelegate;
+import com.duy.ide.javaide.ai.AiChatDialog;
 import com.duy.ide.javaide.diagnostic.parser.aapt.AaptOutputParser;
 import com.duy.ide.javaide.diagnostic.parser.java.JavaOutputParser;
 import com.duy.ide.javaide.editor.autocomplete.JavaAutoCompleteProvider;
@@ -71,9 +75,12 @@ import com.jecelyin.editor.v2.manager.MenuManager;
 import com.jecelyin.editor.v2.widget.menu.MenuDef;
 import com.pluscubed.logcat.ui.LogcatActivity;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileFilter;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.util.ArrayList;
 
@@ -96,6 +103,82 @@ public class JavaIdeActivity extends ProjectManagerActivity implements DialogRun
         startAutoCompleteService();
 
         mInAppPurchaseHelper = new InAppPurchaseHelper(this);
+        addAiButton();
+    }
+
+    private void addAiButton() {
+        FrameLayout root = (FrameLayout) findViewById(android.R.id.content);
+        FloatingActionButton button = new FloatingActionButton(this);
+        button.setImageResource(R.drawable.ic_code_white_24dp);
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM | Gravity.END);
+        int margin = (int) (16 * getResources().getDisplayMetrics().density);
+        params.setMargins(0, 0, margin, margin);
+        button.setLayoutParams(params);
+        button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                AiChatDialog.newInstance(buildAiContext()).show(getSupportFragmentManager(), AiChatDialog.TAG);
+            }
+        });
+        root.addView(button);
+    }
+
+    private String buildAiContext() {
+        StringBuilder result = new StringBuilder();
+        if (mProject != null) {
+            result.append("Project: ").append(mProject.getProjectName()).append('\n');
+            addJavaFiles(mProject.getJavaSrcDir(), result, 0);
+        }
+        File current = getCurrentFile();
+        if (current != null && current.isFile()) {
+            result.append("\nCurrent file: ").append(current.getName()).append('\n');
+            result.append(readText(current));
+        }
+        return result.toString();
+    }
+
+    private int addJavaFiles(File dir, StringBuilder result, int count) {
+        // shortcut: cap at 30 files so the prompt stays small; raise when larger context is needed.
+        if (dir == null || !dir.isDirectory() || count >= 30) return count;
+        File[] files = dir.listFiles();
+        if (files == null) return count;
+        for (File file : files) {
+            if (count >= 30) break;
+            if (file.isDirectory()) {
+                count = addJavaFiles(file, result, count);
+            } else if (file.getName().endsWith(".java")) {
+                result.append(file.getAbsolutePath()).append('\n');
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private String readText(File file) {
+        BufferedReader reader = null;
+        try {
+            reader = new BufferedReader(new InputStreamReader(new FileInputStream(file), "UTF-8"));
+            StringBuilder text = new StringBuilder();
+            String line;
+            int lines = 0;
+            // shortcut: cap at 300 lines so the prompt stays small; raise when larger context is needed.
+            while ((line = reader.readLine()) != null && lines < 300) {
+                text.append(line).append('\n');
+                lines++;
+            }
+            return text.toString();
+        } catch (IOException e) {
+            return "";
+        } finally {
+            if (reader != null) {
+                try {
+                    reader.close();
+                } catch (IOException ignored) {
+                }
+            }
+        }
     }
 
     @Override

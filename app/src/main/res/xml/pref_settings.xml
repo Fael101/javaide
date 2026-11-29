@@ -40,4 +40,25 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/ai_assistant">
+
+        <EditTextPreference
+            android:key="ai_base_url"
+            android:inputType="textUri"
+            android:summary="@string/ai_base_url_desc"
+            android:title="@string/ai_base_url_title" />
+
+        <EditTextPreference
+            android:key="ai_api_key"
+            android:inputType="textPassword"
+            android:summary="@string/ai_api_key_desc"
+            android:title="@string/ai_api_key_title" />
+
+        <EditTextPreference
+            android:key="ai_model"
+            android:summary="@string/ai_model_desc"
+            android:title="@string/ai_model_title" />
+
+    </PreferenceCategory>
+
 </PreferenceScreen>
