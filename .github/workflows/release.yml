@@ -4,9 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: Source build run ID
+        description: Source release build run ID
         required: true
-        default: '46249734673'
       tag:
         description: Release tag
         required: true
@@ -38,7 +37,7 @@ jobs:
           set -e
           APK=$(find apk -type f -name '*.apk' | head -n 1)
           test -n "$APK"
-          ASSET="javaide-debug-apk.apk"
+          ASSET="javaide-release-apk.apk"
           mv "$APK" "$ASSET"
           ls -lh "$ASSET"
-          gh release create "$TAG" --title "Java N-IDE AI $TAG" --generate-notes "$ASSET"
+          gh release create "$TAG" --title "Java N-IDE AI Final $TAG" --generate-notes "$ASSET"

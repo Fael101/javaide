@@ -30,13 +30,22 @@ jobs:
           distribution: temurin
           java-version: '8'
 
-      - name: Build debug APK
+      - name: Build release APK
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_FILE: ${{ runner.temp }}/javaide-release.jks
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
+          set -e
+          mkdir -p "$(dirname "$RELEASE_KEYSTORE_FILE")"
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RELEASE_KEYSTORE_FILE"
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon -Dorg.gradle.jvmargs=-Xmx2048m
+          ./gradlew :app:assembleRelease --no-daemon -Dorg.gradle.jvmargs=-Xmx2048m
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: javaide-debug-apk
-          path: app/build/outputs/apk/**/*.apk
+          name: javaide-release-apk
+          path: app/build/outputs/apk/release/*.apk
