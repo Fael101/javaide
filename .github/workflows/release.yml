@@ -38,5 +38,7 @@ jobs:
           set -e
           APK=$(find apk -type f -name '*.apk' | head -n 1)
           test -n "$APK"
-          ls -lh "$APK"
-          gh release create "$TAG" --title "Java N-IDE AI $TAG" --generate-notes "$APK"
+          ASSET="javaide-debug-apk.apk"
+          mv "$APK" "$ASSET"
+          ls -lh "$ASSET"
+          gh release create "$TAG" --title "Java N-IDE AI $TAG" --generate-notes "$ASSET"
