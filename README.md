@@ -74,3 +74,7 @@ an issue. Pull request are greatly appreciated.
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+## Ramus preview build
+
+This branch triggers a Ramus live-device preview for the signed Java N-IDE AI release build.
+

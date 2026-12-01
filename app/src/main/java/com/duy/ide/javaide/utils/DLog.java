@@ -19,8 +19,6 @@ package com.duy.ide.javaide.utils;
 
 import android.util.Log;
 
-import com.crashlytics.android.Crashlytics;
-
 
 /**
  * Created by Duy on 27-Mar-17.
@@ -122,7 +120,7 @@ public class DLog {
     }
 
     public static void reportException(Throwable e) {
-        Crashlytics.logException(e);
+        Log.e(TAG, "Exception", e);
     }
 
 }
